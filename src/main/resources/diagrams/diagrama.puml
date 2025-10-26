@@ -1,0 +1,297 @@
+@startuml tkp.puml
+
+left to right direction
+
+title Бизнес-слой архитектуры ИТ-Услуги Транзакционные кредитные продукты
+
+' ===== Бизнес-слой =====
+rectangle "Промышленный стенд" as PROD {
+    'P1
+    component "ИР: tcpfpgp1" as ir_tcpfpgp1_ci05897135
+    component "ИР: tcpfpgp1" as ir_tcpfpgp1_ci05897136
+    component "ИР: арбитр tcpfpgp1" as ir_arbitr_tcpfpgp1_ci05897142
+    
+    'S1
+    component "ИР: tcpfpgs1" as ir_tcpfpgs1_ci05897132
+    component "ИР: tcpfpgs1" as ir_tcpfpgs1_ci05897133
+    component "ИР: арбитр tcpfpgs1" as ir_arbitr_tcpfpgs1_ci05897140
+    
+    'DropApp
+    component "ИР: k8s_svc_ar4y9w7x" as ir_ar4y9w7x_ci07408962
+    component "ИР: k8s_svc_ar5q50p2" as ir_ar5q50p2_ci07408555
+}
+
+' ===== Компонент системы =====
+' P1
+database "ЭСУБД PostgreSQL: ppgod-tcpfp1m" as pg_tcpfp1m_ci05897151
+database "ЭСУБД PostgreSQL: ppgod-tcpfp1s" as pg_tcpfp1s_ci05897152
+artifact "Сервер: pvlo-arbt0035" as vm_arbiter_p1_ci05377993
+
+' S1
+database "ЭСУБД PostgreSQL: ppgod-tcpfs1m" as pg_tcpfs1m_ci05897142
+database "ЭСУБД PostgreSQL: ppgod-tcpfs1s" as pg_tcpfs1s_ci05897141
+artifact "Сервер: pvlo-arbt0036" as vm_arbiter_s1_ci05463012
+
+' K8S
+component "Кластер: ar4y9w7x-пром-omega" as k8s_cluster_ar4y9w7x_ci07408960
+component "Кластер: ar5q50p2-пром-omega" as k8s_cluster_ar5q50p2_ci07408554
+
+' ===== Связи =====
+ir_tcpfpgp1_ci05897135 --> pg_tcpfp1m_ci05897151 : управляет
+ir_tcpfpgp1_ci05897136 --> pg_tcpfp1s_ci05897152 : управляет
+ir_arbitr_tcpfpgp1_ci05897142 --> vm_arbiter_p1_ci05377993 : управляет
+
+ir_tcpfpgs1_ci05897132 --> pg_tcpfs1m_ci05897142 : управляет
+ir_tcpfpgs1_ci05897133 --> pg_tcpfs1s_ci05897141 : управляет
+ir_arbitr_tcpfpgs1_ci05897140 --> vm_arbiter_s1_ci05463012 : управляет
+
+ir_ar4y9w7x_ci07408962 --> k8s_cluster_ar4y9w7x_ci07408960 : управляет
+ir_ar5q50p2_ci07408555 --> k8s_cluster_ar5q50p2_ci07408554 : управляет
+
+newpage
+
+left to right direction
+
+title Слой данных архитектуры ИТ-Услуги Транзакционные кредитные продукты
+
+' ===== Слой данных =====
+frame "Шард 1005" as db_shard_1005 {
+    frame "P1" as patroni_p1 {
+        database "Кластер: pprb_tkpc07097491" as cluster_p1_ci05897134 {
+            database "ЭСУБД PostgreSQL: ppgod-tcpfp1m" as pg_tcpfp1m_2_ci05897151
+            database "ЭСУБД PostgreSQL: ppgod-tcpfp1s" as pg_tcpfp1s_2_ci05897152
+        }
+
+        artifact "Cервер: ppgod-tcpfp1m" as srv_p1m_ci04588726
+        artifact "Cервер: ppgod-tcpfp1s" as srv_p1s_ci04999320
+        artifact "Сервер: pvlo-arbt0035" as vm_arbiter_p1_2_ci05377993
+    }
+    
+    frame "S1" as patroni_s1 {
+        database "Кластер: cluster_pprbtcpgs1s" as cluster_s1_ci05897131 {
+            database "ЭСУБД PostgreSQL: ppgod-tcpfs1m" as pg_tcpfs1m_2_ci05897142
+            database "ЭСУБД PostgreSQL: ppgod-tcpfs1s" as pg_tcpfs1s_2_ci05897141
+        }
+        artifact "Cервер: ppgod-tcpfs1m" as srv_s1m_ci04588727
+        artifact "Cервер: ppgod-tcpfs1s" as srv_s1s_ci04999321
+        artifact "Сервер: pvlo-arbt0036" as vm_arbiter_s1_2_ci05463012
+    }
+}
+
+' ===== Связи =====
+srv_p1m_ci04588726 <-- pg_tcpfp1m_2_ci05897151 : расположен на
+srv_p1s_ci04999320 <-- pg_tcpfp1s_2_ci05897152 : расположен на
+vm_arbiter_p1_2_ci05377993 --> pg_tcpfp1m_2_ci05897151 : контроль Patroni
+vm_arbiter_p1_2_ci05377993 --> pg_tcpfp1s_2_ci05897152 : контроль Patroni
+pg_tcpfp1m_2_ci05897151 <-right-> pg_tcpfp1s_2_ci05897152 : потоковая репликация
+
+srv_s1m_ci04588727 <-- pg_tcpfs1m_2_ci05897142 : расположен на
+srv_s1s_ci04999321 <-- pg_tcpfs1s_2_ci05897141 : расположен на
+vm_arbiter_s1_2_ci05463012 --> pg_tcpfs1m_2_ci05897142 : контроль Patroni
+vm_arbiter_s1_2_ci05463012 --> pg_tcpfs1s_2_ci05897141 : контроль Patroni
+pg_tcpfs1m_2_ci05897142 <-right-> pg_tcpfs1s_2_ci05897141 : потоковая репликация
+
+patroni_p1 <-right-> patroni_s1 : репликация StreamGate
+
+newpage
+
+top to bottom direction
+
+title Прикладной слой архитектуры ИТ-Услуги Транзакционные кредитные продукты
+
+' ===== Прикладной слой =====
+frame "DropApp" #line.dashed {
+    rectangle "Общая структура неймспейсов" #line.dotted {
+        rectangle "i16z" #line.dotted {
+            frame "Неймспейс: i16z" as ns_i16z {
+                [Приложение: tcpf-archive-app] as app_archive
+                [Приложение: tcpf-cleanup-app] as app_cleanup
+                [Приложение: tcpf-client-transfer-app] as app_client_transfer
+                [Приложение: tcpf-eod-proc-app] as app_eod_proc
+                [Приложение: tcpf-os-eod-app] as app_os_eod
+                [Приложение: tcpf-os-f9-missing-app] as app_os_f9_missing
+                [Приложение: tcpf-os-uod-app] as app_os_uod
+                [Приложение: tcpf-process-manager-app] as app_process_manager
+                [Приложение: tcpf-replica-monitor-app] as app_replica_monitor
+                [Приложение: tcpf-routing-app-os] as app_routing
+                [Приложение: tcpf-scheduler-app] as app_scheduler
+                [Приложение: tcpf-zone-index-app] as app_zone_index
+                [Приложение: ingress] as ingress_ns_i16z
+                [Приложение: egress] as egress_ns_i16z
+            }
+            
+            frame "Неймспейс: i16z-hub" as ns_i16z_hub {
+                [Приложение: tcpf-hub-ae-daemon] as app_hub_ae_daemon
+                [Приложение: tcpf-hub-confirm-daemon] as app_hub_confirm_daemon
+                [Приложение: tcpf-routing-app-os] as app_routing_hub
+                [Приложение: tcpf-zone-index-app] as app_zone_index_hub
+                [Приложение: ingress] as ingress_ns_i16z_hub
+                [Приложение: egress] as egress_ns_i16z_hub
+            }
+            
+            frame "Неймспейс: monitoring" as ns_monitoring {
+                [Приложение: pgwatch2-exporter] as app_pgwatch2_exporter
+                [Приложение: pgwatch2-ui] as app_pgwatch2_ui
+                [Приложение: ingress] as ingress_ns_monitoring
+                [Приложение: egress] as egress_ns_monitoring
+            }
+            
+            frame "Неймспейс: online-i16z" as ns_tcp_online {
+                [Приложение: tw-arrest-app] as app_tw_arrest
+                [Приложение: tw-auth-app] as app_tw_auth
+                [Приложение: tw-clr-app] as app_tw_clr
+                [Приложение: tw-crm-app] as app_tw_crm
+                [Приложение: tw-hold-app] as app_tw_hold
+                [Приложение: tw-info-app] as app_tw_info
+                [Приложение: ingress] as ingress_ns_tcp_online
+                [Приложение: egress] as egress_ns_tcp_online
+            }
+        }
+    }
+    
+    frame "Кластер: ar4y9w7x-пром-omega" as k8s_cluster_ar4y9w7x_app_ci07408960 {
+        [Неймспейс: i16z] as ns_i16z_16m
+        [Неймспейс: i16z-hub] as ns_i16z_hub_16m
+        [Неймспейс: monitoring] as ns_monitoring_16m
+        [Неймспейс: online-i16z] as ns_tcp_online_16m
+    }
+    
+    frame "Кластер: ar5q50p2-пром-omega" as k8s_cluster_ar5q50p2_app_ci07408554 {
+        [Неймспейс: i16z] as ns_i16z_16s
+        [Неймспейс: i16z-hub] as ns_i16z_hub_16s
+        [Неймспейс: monitoring] as ns_monitoring_16s
+        [Неймспейс: online-i16z] as ns_tcp_online_16s
+    }
+}
+
+' ===== Связи =====
+ns_i16z_16m ..> ns_i16z : содержит
+ns_i16z_hub_16m ..> ns_i16z_hub : содержит
+ns_monitoring_16m ..> ns_monitoring : содержит
+ns_tcp_online_16m ..> ns_tcp_online : содержит
+
+ns_i16z_16s ..> ns_i16z : содержит
+ns_i16z_hub_16s ..> ns_i16z_hub : содержит
+ns_monitoring_16s ..> ns_monitoring : содержит
+ns_tcp_online_16s ..> ns_tcp_online : содержит
+
+newpage
+
+left to right direction
+
+title Слой виртуализации архитектуры ИТ-Услуги Транзакционные кредитные продукты
+
+' ===== Компоненты системы =====
+component "Кластер: ar4y9w7x-пром-omega" as k8s_cluster_ar4y9w7x_virt_ci07408960
+component "Кластер: ar5q50p2-пром-omega" as k8s_cluster_ar5q50p2_virt_ci07408554
+
+' ===== Виртуальный слой =====
+frame "Виртуализация" #line.dotted {
+    ' ==== PG ====
+    cloud "VCA-PR0001-Arbiter-PCIDSS" as vc_arbiter_ci03039670 {
+        artifact "Сервер: pvlo-arbt0035" as vm_arbiter_p1_virt_ci05377993
+        artifact "Сервер: pvlo-arbt0036" as vm_arbiter_s1_virt_ci05463012
+    }
+    
+    ' ==== K8s ====
+    ' ar4y9w7x
+    cloud "KPYP01-AZ01" as vc_k8s_CI09529897 {
+        artifact "Сервер: pssos-kub012051" as vm_k8s_ar4y9w7x_ci10005217
+        artifact "Сервер: pssos-kub012093" as vm_k8s_ar4y9w7x_ci10006679
+    }
+    
+    cloud "KPYP01-AZ02" as vc_k8s_CI09529900 {
+        artifact "Сервер: pssos-kub012026" as vm_k8s_ar4y9w7x_ci10005101
+        artifact "Сервер: pssos-kub012233" as vm_k8s_ar4y9w7x_ci10014497
+    }
+    
+    ' ar5q50p2
+    cloud "KPSP01-AZ01" as vc_k8s_ci07873072 {
+        artifact "Сервер: pssos-kub000325" as vm_k8s_ar5q50p2_ci08223109
+        artifact "Сервер: pssos-kub000329" as vm_k8s_ar5q50p2_ci08223163
+    }
+}
+
+' ===== Связи =====
+k8s_cluster_ar4y9w7x_virt_ci07408960 --> vm_k8s_ar4y9w7x_ci10005217 : расположен на
+k8s_cluster_ar4y9w7x_virt_ci07408960 --> vm_k8s_ar4y9w7x_ci10006679 : расположен на
+k8s_cluster_ar4y9w7x_virt_ci07408960 --> vm_k8s_ar4y9w7x_ci10005101 : расположен на
+k8s_cluster_ar4y9w7x_virt_ci07408960 --> vm_k8s_ar4y9w7x_ci10014497 : расположен на
+
+k8s_cluster_ar5q50p2_virt_ci07408554 --> vm_k8s_ar5q50p2_ci08223109 : расположен на
+k8s_cluster_ar5q50p2_virt_ci07408554 --> vm_k8s_ar5q50p2_ci08223163 : расположен на
+
+newpage
+
+left to right direction
+
+title Физический слой архитектуры ИТ-Услуги Транзакционные кредитные продукты
+
+' ===== Компоненты системы =====
+rectangle "Кластеры виртуализации" {
+    cloud "KPYP01-AZ01" as vc_k8s_ci09529897_phys
+    cloud "KPYP01-AZ02" as vc_k8s_ci09529900_phys
+    cloud "KPSP01-AZ01" as vc_k8s_ci07873072_phys
+    cloud "VCA-PR0001-Arbiter-PCIDSS" as vc_arbiter_ci03039670_phys
+}
+
+' ===== Физический слой =====
+package "Площадка: АЦОД-5" as site_acod_5 {
+    artifact "Физические сервера для виртуализации" as srv_abstract_for_vm_acod_5
+}
+
+package "Площадка: АЦОД-6" as site_acod_6 {
+    artifact "Физические сервера для виртуализации" as srv_abstract_for_vm_acod_6
+    package "Машинный зал: 1.10" as room_1_10 {
+        node "Стойка: H23" as rack_h23 {
+            artifact "Физический сервер: ppgod-tcpfp1s" as srv_p1s_phys_ci04999320
+            artifact "Физический сервер: ppgod-tcpfs1s" as srv_s1s_phys_ci04999321
+        }
+        node "Стойка: M03" as rack_m03 {
+            database "СХД: d18k-332a6" as storage_ci02749241
+        }
+    }
+}
+
+package "Площадка: АЦОД-7" as site_acod_7 {
+    artifact "Физические сервера для виртуализации" as srv_abstract_for_vm_acod_7
+    package "Машинный зал: 1.1" as room_1_1 {
+        node "Стойка: Q63" as rack_q63 {
+            artifact "Физический сервер: ppgod-tcpfp1m" as srv_p1m_phys_ci04588726
+            artifact "Физический сервер: ppgod-tcpfs1m" as srv_s1m_phys_ci04588727
+        }
+        node "Стойка: T27" as rack_t27 {
+            database "СХД: d18k-333a7" as storage_ci02749242
+        }
+    }
+}
+
+package "Площадка: ЦОД Южный порт 2" as site_cod_yp2 {
+    artifact "Физические сервера для виртуализации" as srv_abstract_for_vm_cod_yp2
+}
+
+package "Площадка: ЦОД Сколково" as site_cod_skolkovo {
+    artifact "Физические сервера для виртуализации" as srv_abstract_for_vm_cod_skolkovo
+}
+
+package "Площадка: Вавилова-19" as site_vavilova_19 {
+    artifact "Физические сервера для виртуализации" as srv_abstract_for_vm_vavilova_19
+}
+
+' ===== Связи =====
+' ==== Физические связи ====
+srv_p1m_phys_ci04588726 --> storage_ci02749242 : SAN
+srv_s1m_phys_ci04588727 --> storage_ci02749242 : SAN
+
+srv_p1s_phys_ci04999320 --> storage_ci02749241 : SAN
+srv_s1s_phys_ci04999321 --> storage_ci02749241 : SAN
+
+' ==== Связи компонентов с железом ====
+vc_k8s_ci09529897_phys --> srv_abstract_for_vm_cod_yp2 : расположен на
+vc_k8s_ci09529900_phys --> srv_abstract_for_vm_cod_yp2 : расположен на
+
+vc_k8s_ci07873072_phys --> srv_abstract_for_vm_cod_skolkovo : расположен на
+
+vc_arbiter_ci03039670_phys --> srv_abstract_for_vm_vavilova_19 : расположен на
+
+@enduml

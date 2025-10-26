@@ -1,0 +1,29 @@
+@startuml
+!theme plain
+
+component "Web Server" as WS
+component "Application Server" as AS
+component "API Gateway" as API
+database "Database" as DB
+component "Cache" as Cache
+component "Message Broker" as MB
+component "External Service" as ES
+
+WS --> API : HTTP/HTTPS
+API --> AS : Load Balancing
+AS --> DB : JDBC
+AS --> Cache : Redis Protocol
+AS --> MB : AMQP
+MB --> ES : REST API
+
+note right of WS
+  Nginx
+  Port: 80, 443
+end note
+
+note left of DB
+  PostgreSQL
+  Master-Slave
+end note
+
+@enduml

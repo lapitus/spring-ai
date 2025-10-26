@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Чат-бот - Введение</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <div class="intro-card">
+        <h1>Добро пожаловать в чат-бот!</h1>
+        <p>Пожалуйста, представьтесь, чтобы начать общение</p>
+
+        <form id="introForm">
+            <div class="form-group">
+                <label for="username">Ваше имя:</label>
+                <input type="text" id="username" name="username" required
+                       placeholder="Введите ваше имя">
+            </div>
+
+            <div class="form-group">
+                <label for="userId">ID пользователя (опционально):</label>
+                <input type="text" id="userId" name="userId"
+                       placeholder="Введите ваш ID">
+            </div>
+
+            <button type="submit" class="btn-primary">Начать общение</button>
+        </form>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

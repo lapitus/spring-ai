@@ -1,0 +1,65 @@
+spring:
+  ai:
+    gigachat:
+      auth:
+        bearer:
+          api-key:    # Ваш Authorization Key, можно посмотреть в личном кабинете GigaChat в разделе "Настройки API" в вашем проекте
+        scope: GIGACHAT_API_PERS               # Можно посмотреть в личном кабинете GigaChat в разделе "Настройки API" в вашем проекте
+        certs:
+          ca-certs: file:D:/docker_volumes/russian_trusted_root_ca.cer
+
+
+
+      chat:
+        options:
+          # дефолтные параметры для обращения к API GigaChat.
+          model: GigaChat        # GigaChat по дефолту, список доступных моделей - https://developers.sber.ru/docs/ru/gigachat/models
+          temperature: 0.5       # null по дефолту
+          top-p: 0.5             # null по дефолту
+          max-tokens: 500        # null по дефолту
+          repetition-penalty: 1  # null по дефолту
+          update-interval: 0     # null по дефолту
+      embedding:
+        options:
+          model: Embeddings      # Embeddings по дефолту
+          dimensions: 1024       # null по дефолту, вычисляется при первом обращении к Embedding-модели
+
+
+  application:
+    name: uml-analyzer
+
+
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+    cache: false
+
+  web:
+    resources:
+      static-locations: classpath:/static/
+
+  # Дополнительные полезные настройки (опционально)
+  mvc:
+    static-path-pattern: /**
+
+  # Настройки для разработки
+  devtools:
+    livereload:
+      enabled: true
+    restart:
+      enabled: true
+
+app:
+  diagram:
+    default-name: diagrama.puml
+    cache-enabled: true
+
+logging:
+  level:
+    com.yourpackage: DEBUG
+    org.springframework.web: DEBUG\
+
+server:
+  port: 8080
